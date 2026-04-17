@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerConnect — Connect Talent with Opportunity</title>
+  <meta name="description" content="CareerConnect bridges talented professionals with top employers. Find your dream job or hire the best candidates today."/>
+  <link rel="stylesheet" th:href="@{/css/main.css}"/>
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #0A66C2; --primary-dark: #004182;
+      --accent: #FFB703; --success: #22c55e; --danger:#ef4444;
+      --text: #1a1a2e; --muted:#64748b; --border:#e2e8f0;
+      --bg:#f8fafc; --white:#fff;
+      --radius:14px; --shadow:0 8px 32px rgba(10,102,194,0.10);
+    }
+    html { scroll-behavior: smooth; font-family: 'Inter',system-ui,sans-serif; }
+    body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+    img { display:block; }
+
+    /* ─── Navbar ─── */
+    .l-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 66px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226,232,240,0.6);
+      transition: box-shadow .3s;
+    }
+    .l-nav.scrolled { box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+    .l-brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; }
+    .l-logo { width:36px; height:36px; background:var(--primary); color:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px; letter-spacing:-1px; }
+    .l-nav-links { display:flex; align-items:center; gap:28px; font-size:14px; font-weight:500; }
+    .l-nav-links a { color:var(--muted); transition:color .2s; }
+    .l-nav-links a:hover { color:var(--primary); }
+    .btn-nav { background:var(--primary); color:#fff!important; padding:9px 22px; border-radius:8px; font-weight:600; transition:background .2s,transform .15s; }
+    .btn-nav:hover { background:var(--primary-dark); transform:translateY(-1px); }
+
+    /* ─── Buttons ─── */
+    .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 28px; border-radius:10px; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; border:none; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-dark); transform:translateY(-2px); box-shadow:0 6px 20px rgba(10,102,194,0.3); }
+    .btn-outline { background:transparent; color:var(--primary); border:2px solid var(--primary); }
+    .btn-outline:hover { background:var(--primary); color:#fff; }
+    .btn-white { background:#fff; color:var(--primary); }
+    .btn-white:hover { background:#f0f7ff; transform:translateY(-2px); }
+    .btn-outline-white { background:transparent; color:#fff; border:2px solid rgba(255,255,255,0.7); }
+    .btn-outline-white:hover { background:rgba(255,255,255,0.15); }
+
+    /* ─── Reveal animation ─── */
+    [data-reveal] { opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s ease; }
+    [data-reveal].visible { opacity:1; transform:none; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(140deg, #0a1628 0%, #0A66C2 55%, #1a8cff 100%);
+      display: flex; align-items: center;
+      padding: 120px 5% 120px;
+      position: relative;
+      clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+    }
+    .hero::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background: radial-gradient(ellipse at 70% 50%, rgba(255,183,3,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
+    }
+    /* animated blobs */
+    .hero-blob { position:absolute; border-radius:50%; filter:blur(60px); opacity:.18; }
+    .hero-blob-1 { width:400px; height:400px; background:#FFB703; top:-80px; right:10%; animation:blobFloat 8s ease-in-out infinite; }
+    .hero-blob-2 { width:280px; height:280px; background:#fff; bottom:5%; left:5%; animation:blobFloat 11s ease-in-out infinite reverse; }
+    @keyframes blobFloat {
+      0%,100% { transform:translate(0,0) scale(1); }
+      50% { transform:translate(20px,-30px) scale(1.05); }
+    }
+    .hero-inner { max-width:1200px; margin:0 auto; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; position:relative; z-index:1; }
+    .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); border-radius:50px; padding:6px 16px; font-size:12px; color:rgba(255,255,255,0.9); font-weight:600; margin-bottom:24px; }
+    .hero h1 { font-size:clamp(36px,5vw,58px); font-weight:900; color:#fff; line-height:1.1; margin-bottom:20px; }
+    .hero h1 span { color:var(--accent); }
+    .hero-desc { font-size:17px; color:rgba(255,255,255,0.8); line-height:1.7; margin-bottom:36px; }
+    .hero-cta { display:flex; gap:14px; flex-wrap:wrap; }
+    .hero-trust { display:flex; align-items:center; gap:12px; margin-top:28px; font-size:13px; color:rgba(255,255,255,0.7); }
+    .hero-trust-avatars { display:flex; }
+    .hero-trust-avatar { width:28px; height:28px; border-radius:50%; border:2px solid rgba(255,255,255,0.6); background:var(--primary-dark); margin-left:-8px; font-size:11px; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .hero-trust-avatar:first-child { margin-left:0; }
+
+    /* floating job cards */
+    .hero-cards { display:flex; flex-direction:column; gap:16px; }
+    .hero-job-card {
+      background:rgba(255,255,255,0.1); backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,0.2); border-radius:16px; padding:18px 20px;
+      transform:translateX(40px); opacity:0;
+      animation:slideInCard .6s ease forwards;
+    }
+    .hero-job-card:nth-child(1){animation-delay:.2s}
+    .hero-job-card:nth-child(2){animation-delay:.45s}
+    .hero-job-card:nth-child(3){animation-delay:.7s}
+    @keyframes slideInCard { to { opacity:1; transform:translateX(0); } }
+    .hjc-title { font-size:15px; font-weight:700; color:#fff; margin-bottom:4px; }
+    .hjc-company { font-size:13px; color:rgba(255,255,255,0.7); margin-bottom:10px; }
+    .hjc-tags { display:flex; gap:8px; flex-wrap:wrap; }
+    .hjc-tag { background:rgba(255,255,255,0.15); border-radius:6px; padding:3px 10px; font-size:11px; color:rgba(255,255,255,0.9); font-weight:600; }
+    .hjc-salary { background:rgba(34,197,94,0.2); border:1px solid rgba(34,197,94,0.4); color:#4ade80; }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      background:#fff; padding:44px 5%;
+      display:flex; justify-content:center;
+      margin-top:-40px; position:relative; z-index:2;
+    }
+    .stats-bar-inner { max-width:900px; width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+    .sbi { text-align:center; padding:0 20px; position:relative; }
+    .sbi + .sbi::before { content:''; position:absolute; left:0; top:10%; height:80%; width:1px; background:var(--border); }
+    .sbi-num { font-size:34px; font-weight:900; color:var(--primary); letter-spacing:-1px; }
+    .sbi-lbl { font-size:13px; color:var(--muted); margin-top:3px; }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-section {
+      padding: 100px 5% 140px;
+      background: linear-gradient(160deg, #f0f7ff 0%, #f8fafc 100%);
+      clip-path: polygon(0 6%, 100% 0, 100% 94%, 0 100%);
+      margin: -50px 0;
+    }
+    .section-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--primary); margin-bottom:10px; }
+    .section-title { font-size:clamp(28px,4vw,40px); font-weight:800; margin-bottom:14px; line-height:1.2; }
+    .section-desc { font-size:16px; color:var(--muted); max-width:520px; line-height:1.7; }
+    .how-grid { max-width:1100px; margin:60px auto 0; display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
+    .how-card {
+      background:#fff; border-radius:20px; padding:36px 30px;
+      position:relative; overflow:hidden;
+      box-shadow:0 4px 20px rgba(10,102,194,0.07);
+      transition:transform .3s, box-shadow .3s;
+    }
+    .how-card:hover { transform:translateY(-6px); box-shadow:0 16px 40px rgba(10,102,194,0.14); }
+    .how-num {
+      position:absolute; top:-10px; right:20px;
+      font-size:80px; font-weight:900; color:var(--primary); opacity:.06;
+      line-height:1; user-select:none;
+    }
+    .how-icon { width:54px; height:54px; border-radius:14px; background:var(--primary); display:flex; align-items:center; justify-content:center; margin-bottom:20px; }
+    .how-icon svg { width:26px; height:26px; stroke:#fff; fill:none; stroke-width:2; }
+    .how-card h3 { font-size:18px; font-weight:700; margin-bottom:10px; }
+    .how-card p { font-size:14px; color:var(--muted); line-height:1.7; }
+    .how-step-badge { display:inline-block; background:rgba(10,102,194,0.1); color:var(--primary); font-size:11px; font-weight:700; border-radius:50px; padding:3px 12px; margin-bottom:14px; }
+
+    /* ─── CATEGORIES ─── */
+    .cat-section { padding:100px 5%; background:#fff; }
+    .cat-inner { max-width:1100px; margin:0 auto; }
+    .cat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:56px; }
+    .cat-card {
+      border-radius:16px; padding:28px 22px;
+      background:linear-gradient(135deg, #f8fafc 0%, #f0f7ff 100%);
+      border:1px solid var(--border);
+      display:flex; align-items:center; gap:14px;
+      cursor:pointer; transition:all .25s;
+      text-decoration:none; color:inherit;
+    }
+    .cat-card:hover { border-color:var(--primary); background:linear-gradient(135deg,#e8f1ff,#dbeafe); transform:translateY(-4px); box-shadow:0 12px 30px rgba(10,102,194,0.12); }
+    .cat-emoji { font-size:32px; flex-shrink:0; }
+    .cat-name { font-size:14px; font-weight:700; color:var(--text); }
+    .cat-count { font-size:12px; color:var(--muted); margin-top:2px; }
+
+    /* ─── TESTIMONIALS ─── */
+    .testi-section {
+      padding:100px 5% 140px;
+      background:linear-gradient(160deg, #0a1628 0%, #0A66C2 100%);
+      clip-path:polygon(0 6%, 100% 0, 100% 94%, 0 100%);
+      margin:-50px 0;
+    }
+    .testi-label { color:rgba(255,255,255,0.7); }
+    .testi-title { color:#fff; }
+    .testi-grid { max-width:1100px; margin:60px auto 0; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .testi-card {
+      background:rgba(255,255,255,0.08); backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,0.15); border-radius:20px;
+      padding:32px 28px;
+      transition:transform .3s, background .3s;
+    }
+    .testi-card:hover { transform:translateY(-5px); background:rgba(255,255,255,0.13); }
+    .testi-quote { font-size:36px; color:var(--accent); line-height:1; margin-bottom:14px; }
+    .testi-text { font-size:14px; color:rgba(255,255,255,0.85); line-height:1.8; margin-bottom:24px; }
+    .testi-author { display:flex; align-items:center; gap:12px; }
+    .testi-avatar { width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#fff; }
+    .testi-name { font-size:14px; font-weight:700; color:#fff; }
+    .testi-role { font-size:12px; color:rgba(255,255,255,0.6); margin-top:2px; }
+    .stars { color:var(--accent); font-size:13px; margin-bottom:12px; }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      padding:100px 5%;
+      background:#fff;
+      text-align:center;
+    }
+    .cta-section h2 { font-size:clamp(28px,4vw,44px); font-weight:900; margin-bottom:16px; }
+    .cta-section p { font-size:17px; color:var(--muted); margin-bottom:36px; }
+    .cta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+    .cta-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; max-width:860px; margin:0 auto 56px; }
+    .cta-mini { background:var(--bg); border-radius:14px; padding:24px; border:1px solid var(--border); text-align:left; transition:all .2s; }
+    .cta-mini:hover { border-color:var(--primary); transform:translateY(-3px); }
+    .cta-mini-icon { width:40px; height:40px; border-radius:10px; background:rgba(10,102,194,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+    .cta-mini-icon svg { width:20px; height:20px; stroke:var(--primary); fill:none; stroke-width:2; }
+    .cta-mini h4 { font-size:14px; font-weight:700; margin-bottom:6px; }
+    .cta-mini p { font-size:13px; color:var(--muted); line-height:1.5; margin:0; }
+
+    /* ─── Footer override ─── */
+    .l-footer-brand { font-size:13px; color:var(--muted); }
+
+    /* ─── Responsive ─── */
+    @media(max-width:900px) {
+      .hero-inner { grid-template-columns:1fr; }
+      .hero-cards { display:none; }
+      .how-grid, .cat-grid, .testi-grid, .cta-cards { grid-template-columns:1fr 1fr; }
+      .stats-bar-inner { grid-template-columns:1fr 1fr; gap:20px; }
+      .sbi + .sbi::before { display:none; }
+    }
+    @media(max-width:600px) {
+      .how-grid, .cat-grid, .testi-grid, .cta-cards { grid-template-columns:1fr; }
+      .l-nav-links .hide-sm { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Navbar ───────────────────────────────────────────── -->
+<nav class="l-nav" id="lNav">
+  <div class="l-brand">
+    <div class="l-logo">CC</div>
+    CareerConnect
+  </div>
+  <div class="l-nav-links">
+    <a href="#how" class="hide-sm">How It Works</a>
+    <a href="#categories" class="hide-sm">Categories</a>
+    <a href="#features" class="hide-sm">Features</a>
+    <a th:href="@{/login}">Sign In</a>
+    <a th:href="@{/register}" class="btn-nav">Get Started →</a>
+  </div>
+</nav>
+
+<!-- ────────────────────────────────────────────────────────
+     HERO
+──────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-inner">
+    <!-- Text -->
+    <div>
+      <div class="hero-badge" data-reveal>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Trusted by 10,000+ professionals
+      </div>
+      <h1>Connect <span>Talent</span><br>with Opportunity</h1>
+      <p class="hero-desc">CareerConnect bridges ambitious professionals and innovative companies. Find meaningful careers, post compelling jobs, and grow together.</p>
+      <div class="hero-cta">
+        <a th:href="@{/register}" class="btn btn-white">🚀 Get Started Free</a>
+        <a th:href="@{/login}" class="btn btn-outline-white">Sign In</a>
+      </div>
+      <div class="hero-trust">
+        <div class="hero-trust-avatars">
+          <div class="hero-trust-avatar">T</div>
+          <div class="hero-trust-avatar">R</div>
+          <div class="hero-trust-avatar">A</div>
+          <div class="hero-trust-avatar">S</div>
+        </div>
+        <span>Join 10K+ professionals already hired</span>
+      </div>
+    </div>
+    <!-- Floating Cards -->
+    <div class="hero-cards">
+      <div class="hero-job-card">
+        <div class="hjc-title">Senior Java Developer</div>
+        <div class="hjc-company">TechVision Inc · Remote</div>
+        <div class="hjc-tags">
+          <span class="hjc-tag">Full-time</span>
+          <span class="hjc-tag hjc-salary">₹18–24 LPA</span>
+          <span class="hjc-tag">Spring Boot</span>
+        </div>
+      </div>
+      <div class="hero-job-card">
+        <div class="hjc-title">ML Engineer</div>
+        <div class="hjc-company">DataFlow AI · Hybrid</div>
+        <div class="hjc-tags">
+          <span class="hjc-tag">Full-time</span>
+          <span class="hjc-tag hjc-salary">$110K–140K</span>
+          <span class="hjc-tag">Python</span>
+        </div>
+      </div>
+      <div class="hero-job-card">
+        <div class="hjc-title">UI/UX Designer</div>
+        <div class="hjc-company">CreativeHub · Bangalore</div>
+        <div class="hjc-tags">
+          <span class="hjc-tag">Contract</span>
+          <span class="hjc-tag hjc-salary">₹10–15 LPA</span>
+          <span class="hjc-tag">Figma</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────────
+     STATS BAR
+──────────────────────────────────────────────────────────── -->
+<section class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="sbi" data-reveal>
+      <div class="sbi-num">50+</div>
+      <div class="sbi-lbl">Live Jobs</div>
+    </div>
+    <div class="sbi" data-reveal>
+      <div class="sbi-num">8</div>
+      <div class="sbi-lbl">Job Categories</div>
+    </div>
+    <div class="sbi" data-reveal>
+      <div class="sbi-num">5+</div>
+      <div class="sbi-lbl">Hiring Companies</div>
+    </div>
+    <div class="sbi" data-reveal>
+      <div class="sbi-num">95%</div>
+      <div class="sbi-lbl">Placement Rate</div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────────
+     HOW IT WORKS
+──────────────────────────────────────────────────────────── -->
+<section class="how-section" id="how">
+  <div style="max-width:1100px; margin:0 auto; text-align:center;">
+    <div class="section-label" data-reveal>Simple Process</div>
+    <div class="section-title" data-reveal>How CareerConnect Works</div>
+    <p class="section-desc" data-reveal style="margin:0 auto;">Three simple steps to find your perfect job or hire the right talent — no complexity, just results.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-card" data-reveal>
+      <div class="how-num">1</div>
+      <div class="how-step-badge">Step 01</div>
+      <div class="how-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <h3>Create Your Profile</h3>
+      <p>Sign up in seconds. Build a standout profile with your skills, experience, and upload your resume to attract the best opportunities.</p>
+    </div>
+    <div class="how-card" data-reveal>
+      <div class="how-num">2</div>
+      <div class="how-step-badge">Step 02</div>
+      <div class="how-icon" style="background:#FFB703;">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <h3>Browse &amp; Apply</h3>
+      <p>Explore 50+ curated job listings across 8 categories. Filter by location, type, or salary. Apply in one click with your saved profile.</p>
+    </div>
+    <div class="how-card" data-reveal>
+      <div class="how-num">3</div>
+      <div class="how-step-badge">Step 03</div>
+      <div class="how-icon" style="background:#22c55e;">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3>Get Hired</h3>
+      <p>Track your application status in real time. Employers review, shortlist, and contact you directly — your next role is just ahead.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────────
+     BROWSE BY CATEGORY
+──────────────────────────────────────────────────────────── -->
+<section class="cat-section" id="categories">
+  <div class="cat-inner">
+    <div style="text-align:center; margin-bottom:0;">
+      <div class="section-label" data-reveal>Explore Jobs</div>
+      <div class="section-title" data-reveal>Browse by Category</div>
+      <p class="section-desc" data-reveal style="margin:0 auto;">Find roles across every major industry domain — from engineering to design, finance to operations.</p>
+    </div>
+    <div class="cat-grid">
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">💻</span>
+        <div>
+          <div class="cat-name">Technology</div>
+          <div class="cat-count">12 open roles</div>
+        </div>
+      </a>
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">🤖</span>
+        <div>
+          <div class="cat-name">Data Science &amp; AI</div>
+          <div class="cat-count">8 open roles</div>
+        </div>
+      </a>
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">🎨</span>
+        <div>
+          <div class="cat-name">Design</div>
+          <div class="cat-count">6 open roles</div>
+        </div>
+      </a>
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">📣</span>
+        <div>
+          <div class="cat-name">Marketing</div>
+          <div class="cat-count">5 open roles</div>
+        </div>
+      </a>
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">💰</span>
+        <div>
+          <div class="cat-name">Finance</div>
+          <div class="cat-count">5 open roles</div>
+        </div>
+      </a>
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">👥</span>
+        <div>
+          <div class="cat-name">Human Resources</div>
+          <div class="cat-count">4 open roles</div>
+        </div>
+      </a>
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">⚙️</span>
+        <div>
+          <div class="cat-name">Operations</div>
+          <div class="cat-count">5 open roles</div>
+        </div>
+      </a>
+      <a th:href="@{/register}" class="cat-card" data-reveal>
+        <span class="cat-emoji">☁️</span>
+        <div>
+          <div class="cat-name">DevOps &amp; Cloud</div>
+          <div class="cat-count">5 open roles</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────────
+     FEATURES
+──────────────────────────────────────────────────────────── -->
+<section id="features" style="padding:100px 5%; background:linear-gradient(160deg,#f8fafc,#f0f7ff);">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div style="text-align:center; margin-bottom:60px;">
+      <div class="section-label" data-reveal>Platform Features</div>
+      <div class="section-title" data-reveal>Everything You Need to Succeed</div>
+      <p class="section-desc" data-reveal style="margin:0 auto;">Purpose-built tools for every stakeholder in the hiring journey.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:28px;">
+      <!-- Applicant -->
+      <div style="background:#fff; border-radius:20px; padding:36px 30px; box-shadow:0 4px 20px rgba(10,102,194,0.07); border-top:4px solid var(--primary); transition:transform .3s;" data-reveal onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform=''">
+        <div style="width:52px;height:52px;background:#e8f1ff;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A66C2" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:12px;">For Job Seekers</h3>
+        <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:18px;">Discover curated opportunities matching your skills, experience, and ambitions.</p>
+        <ul style="display:flex;flex-direction:column;gap:8px;list-style:none;padding:0;">
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Smart job search &amp; category filters</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> One-click resume upload &amp; apply</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Real-time application tracking</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Salary visibility on every listing</li>
+        </ul>
+      </div>
+      <!-- Employer -->
+      <div style="background:#fff; border-radius:20px; padding:36px 30px; box-shadow:0 4px 20px rgba(251,191,36,0.10); border-top:4px solid #FFB703; transition:transform .3s;" data-reveal onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform=''">
+        <div style="width:52px;height:52px;background:#fef9e7;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        </div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:12px;">For Employers</h3>
+        <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:18px;">Post jobs and connect with qualified candidates faster than any traditional channel.</p>
+        <ul style="display:flex;flex-direction:column;gap:8px;list-style:none;padding:0;">
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Post &amp; manage job listings</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Review candidate profiles &amp; resumes</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Shortlist or reject instantly</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Categorise jobs for better reach</li>
+        </ul>
+      </div>
+      <!-- Admin -->
+      <div style="background:#fff; border-radius:20px; padding:36px 30px; box-shadow:0 4px 20px rgba(124,58,237,0.08); border-top:4px solid #7c3aed; transition:transform .3s;" data-reveal onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform=''">
+        <div style="width:52px;height:52px;background:#ede9fe;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:12px;">For Admins</h3>
+        <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:18px;">Full platform visibility with powerful tools to manage users and content.</p>
+        <ul style="display:flex;flex-direction:column;gap:8px;list-style:none;padding:0;">
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Platform-wide analytics dashboard</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> User management &amp; role control</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Job listing moderation</li>
+          <li style="display:flex;align-items:center;gap:9px;font-size:13px;color:#374151;"><span style="color:#22c55e;font-weight:700;">✓</span> Activity monitoring</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────────
+     TESTIMONIALS
+──────────────────────────────────────────────────────────── -->
+<section class="testi-section">
+  <div style="max-width:1100px; margin:0 auto; text-align:center;">
+    <div class="section-label testi-label" data-reveal>Success Stories</div>
+    <div class="section-title testi-title" data-reveal>What Our Users Say</div>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card" data-reveal>
+      <div class="stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">CareerConnect helped me land a Senior Developer role at a top product company within 3 weeks. The category filters made it so easy to find relevant roles.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">T</div>
+        <div>
+          <div class="testi-name">Tulasi Ram V.</div>
+          <div class="testi-role">Senior Java Developer · Hired via CC</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card" data-reveal>
+      <div class="stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">As an employer, the quality of applicants we receive through CareerConnect is exceptional. We filled 4 positions in one week with zero fuss.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">P</div>
+        <div>
+          <div class="testi-name">Priya S.</div>
+          <div class="testi-role">HR Manager · TechVision Inc.</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card" data-reveal>
+      <div class="stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">The real-time tracking feature is a game-changer. I knew exactly where my application stood at all times. Got shortlisted for a Data Science role in days!</p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div>
+          <div class="testi-name">Arjun M.</div>
+          <div class="testi-role">Data Scientist · Hired via CC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────────
+     CTA SECTION
+──────────────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="cta-cards" data-reveal>
+    <div class="cta-mini">
+      <div class="cta-mini-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <h4>Browse 50+ Jobs</h4>
+      <p>Curated listings across 8 professional categories with real salary data.</p>
+    </div>
+    <div class="cta-mini">
+      <div class="cta-mini-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+      <h4>Apply in Seconds</h4>
+      <p>Upload your resume once, apply to multiple jobs without re-entering details.</p>
+    </div>
+    <div class="cta-mini">
+      <div class="cta-mini-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <h4>Track Progress</h4>
+      <p>Real-time status updates from Pending → Shortlisted → Hired.</p>
+    </div>
+  </div>
+  <h2 data-reveal>Ready to Take the Next Step?</h2>
+  <p data-reveal>Join thousands of professionals and companies already on CareerConnect.</p>
+  <div class="cta-btns" data-reveal>
+    <a th:href="@{/register}" class="btn btn-primary">🚀 Create Free Account</a>
+    <a th:href="@{/login}" class="btn btn-outline">Sign In</a>
+  </div>
+</section>
+
+<!-- ─── Footer ─── -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+  // Navbar scroll shadow
+  window.addEventListener('scroll', ()=>{
+    document.getElementById('lNav').classList.toggle('scrolled', window.scrollY > 20);
+  });
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  },{ threshold:.15, rootMargin:'0px 0px -40px 0px' });
+  document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>

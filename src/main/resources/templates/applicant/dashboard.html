@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Dashboard — CareerConnect</title>
+  <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body class="page-wrapper">
+
+<div th:replace="~{fragments/layout :: dashNavbar}"></div>
+
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <div th:replace="~{fragments/layout :: applicantSidebar(user=${user}, activePage='dashboard')}"></div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Flash Messages -->
+    <div th:if="${successMsg}" class="alert alert-success">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      <span th:text="${successMsg}"></span>
+    </div>
+
+    <!-- Welcome Header -->
+    <div class="card mb-3" style="border-left:4px solid var(--primary); background:linear-gradient(100deg,#f0f7ff,#fff);">
+      <div class="flex-between">
+        <div>
+          <h1 style="font-size:18px; font-weight:700;">
+            Welcome back, <span style="color:var(--primary);" th:text="${user.name}">Name</span>! 👋
+          </h1>
+          <p class="text-muted mt-1">Here's a summary of your job search activity.</p>
+        </div>
+        <a th:href="@{/applicant/jobs}" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Browse Jobs
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid mb-3">
+
+      <div class="stat-card">
+        <div class="stat-card-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-number" th:text="${totalApplied}">0</div>
+          <div class="stat-label">Total Applied</div>
+        </div>
+      </div>
+
+      <div class="stat-card warning">
+        <div class="stat-card-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-number" th:text="${pending}">0</div>
+          <div class="stat-label">Pending Review</div>
+        </div>
+      </div>
+
+      <div class="stat-card success">
+        <div class="stat-card-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-number" th:text="${shortlisted}">0</div>
+          <div class="stat-label">Shortlisted</div>
+        </div>
+      </div>
+
+      <div class="stat-card danger">
+        <div class="stat-card-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-number" th:text="${rejected}">0</div>
+          <div class="stat-label">Not Selected</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="card">
+      <div class="section-header">
+        <h2 class="section-title">Recent Applications</h2>
+        <a th:href="@{/applicant/applications}" style="font-size:13px; color:var(--primary); font-weight:600;">View All →</a>
+      </div>
+
+      <div th:if="${applications.empty}" class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="empty-title">No applications yet</div>
+        <div class="empty-desc">Start exploring jobs and apply to positions that match your skills.</div>
+        <a th:href="@{/applicant/jobs}" class="btn btn-primary">Find Jobs</a>
+      </div>
+
+      <div th:if="${!applications.empty}">
+        <div th:each="app : ${applications}" class="job-card mb-2" style="margin-bottom:10px;">
+          <div class="job-icon" th:text="${app.job.company != null ? app.job.company.substring(0,1) : 'J'}">J</div>
+          <div class="job-info">
+            <div class="job-title" th:text="${app.job.title}">Job Title</div>
+            <div class="job-company" th:text="${app.job.company}">Company</div>
+            <div class="job-meta mt-1">
+              <span class="job-tag" th:text="${app.job.location}">Location</span>
+              <span class="job-tag" th:text="${app.job.type}">Type</span>
+            </div>
+          </div>
+          <div class="job-actions">
+            <span class="badge"
+                  th:classappend="${app.status.name() == 'SHORTLISTED' ? 'badge-success' : (app.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-primary')}"
+                  th:text="${app.status}">PENDING</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Completion Tip -->
+    <div class="card mt-3" th:if="${user.skills == null or user.skills.isEmpty()}">
+      <div class="flex-center gap-3">
+        <div style="width:40px; height:40px; background:var(--warning-light); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:600; font-size:14px;">Complete Your Profile</div>
+          <div style="font-size:13px; color:var(--text-secondary);">Add skills, education, and upload your resume to stand out to employers.</div>
+        </div>
+        <a th:href="@{/applicant/profile}" class="btn btn-outline btn-sm">Update Profile</a>
+      </div>
+    </div>
+
+    <!-- Explore Opportunities (auto-refreshed via JS) -->
+    <div class="card mt-3">
+      <div class="section-header">
+        <h2 class="section-title">Explore Opportunities</h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="dashLiveDot" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#dcfce7;color:#16a34a;">
+            <span style="width:6px;height:6px;border-radius:50%;background:#16a34a;display:inline-block;"></span>
+            Live
+          </span>
+          <a href="/applicant/jobs" style="font-size:13px; color:var(--primary); font-weight:600;">View All →</a>
+        </div>
+      </div>
+      <div id="dashJobGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;">
+        <!-- populated by JS -->
+
+      </div><!-- end #dashJobGrid -->
+    </div>
+  </main>
+
+  <!-- Right sidebar -->
+  <aside class="dashboard-right">
+    <!-- Profile Strength -->
+    <div class="card mb-3">
+      <div class="card-title">Profile Strength</div>
+      <div style="position:relative; width:90px; height:90px; margin:0 auto 14px;">
+        <svg viewBox="0 0 36 36" style="width:90px;height:90px;transform:rotate(-90deg);">
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" stroke-width="3"/>
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--primary)" stroke-width="3"
+                  stroke-dasharray="100" th:stroke-dashoffset="${100 - profileStrength}"
+                  stroke-linecap="round" style="transition:stroke-dashoffset 1s ease;"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+          <div style="font-size:18px;font-weight:800;color:var(--primary);" th:text="${profileStrength + '%'}">0%</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);text-align:center;margin-bottom:12px;"
+           th:text="${profileStrength < 60 ? 'Add more details to improve your chances' : profileStrength < 90 ? 'Looking good! Add resume to reach 100%' : 'Excellent profile!'}">Status</div>
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+        <div style="height:100%;border-radius:3px;background:var(--primary);transition:width 1s ease;"
+             th:style="'width:' + ${profileStrength} + '%;'"></div>
+      </div>
+      <a th:href="@{/applicant/profile}" class="btn btn-outline btn-sm btn-full" style="margin-top:12px;">Improve Profile</a>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-title">Quick Actions</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <a th:href="@{/applicant/jobs}" class="btn btn-primary btn-full">
+          <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Browse Jobs
+        </a>
+        <a th:href="@{/applicant/profile}" class="btn btn-outline btn-full">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Edit Profile
+        </a>
+        <a th:href="@{/applicant/applications}" class="btn btn-ghost btn-full">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          My Applications
+        </a>
+      </div>
+    </div>
+
+    <!-- Job Market Insights -->
+    <div class="card">
+      <div class="card-title">Job Market Insights</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13px;color:var(--text-secondary);">💻 Technology</div>
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">12 jobs</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13px;color:var(--text-secondary);">🤖 Data Science &amp; AI</div>
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">8 jobs</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13px;color:var(--text-secondary);">☁️ DevOps &amp; Cloud</div>
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">5 jobs</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13px;color:var(--text-secondary);">🎨 Design</div>
+          <span style="font-size:12px;font-weight:700;color:#7c3aed;">6 jobs</span>
+        </div>
+        <div style="height:1px;background:var(--border);"></div>
+        <a th:href="@{/applicant/jobs}" style="font-size:13px;color:var(--primary);font-weight:600;">Browse all categories →</a>
+      </div>
+    </div>
+
+    <!-- Resume -->
+    <div class="card mt-3">
+      <div class="card-title">Resume</div>
+      <div th:if="${user.resumePath != null and !user.resumePath.isEmpty()}">
+        <div style="font-size:13px; color:var(--success); font-weight:600; margin-bottom:10px;">✓ Resume uploaded</div>
+        <a th:href="@{/uploads/{f}(f=${user.resumePath})}" target="_blank" class="btn btn-outline btn-sm btn-full">Download Resume</a>
+      </div>
+      <div th:if="${user.resumePath == null or user.resumePath.isEmpty()}">
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">No resume uploaded yet.</p>
+        <a th:href="@{/applicant/profile}" class="btn btn-primary btn-sm btn-full">Upload Resume</a>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+
+<script>
+/*<![CDATA[*/
+// ── Dashboard: live Explore Opportunities ────────────────────────────────────
+async function refreshDashJobs() {
+  try {
+    const res  = await fetch('/api/jobs');
+    const jobs = await res.json();
+    const grid = document.getElementById('dashJobGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    const slice = jobs.slice(0, 6);
+    if (slice.length === 0) {
+      grid.innerHTML = '<p style="font-size:13px;color:var(--text-muted);grid-column:1/-1;">No open jobs at the moment.</p>';
+      return;
+    }
+    slice.forEach(job => {
+      const letter = job.company ? job.company.charAt(0).toUpperCase() : 'J';
+      const catHtml = job.category
+        ? `<span style="background:rgba(10,102,194,0.1);color:var(--primary);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;">${job.category}</span>`
+        : '';
+      const salHtml = job.salary
+        ? `<span style="background:rgba(34,197,94,0.12);color:var(--success);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;">${job.salary}</span>`
+        : '';
+      const a = document.createElement('a');
+      a.href  = `/applicant/jobs/${job.id}`;
+      a.style.cssText = 'display:block;background:linear-gradient(135deg,#f8fafc,#f0f7ff);border:1px solid var(--border);border-radius:12px;padding:14px 16px;transition:all .2s;text-decoration:none;color:inherit;';
+      a.onmouseover = () => { a.style.borderColor = 'var(--primary)'; a.style.transform = 'translateY(-3px)'; };
+      a.onmouseout  = () => { a.style.borderColor = 'var(--border)';  a.style.transform = ''; };
+      a.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div style="width:34px;height:34px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;">${letter}</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text-primary);">${job.title}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${job.company || ''}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">${catHtml}${salHtml}</div>`;
+      grid.appendChild(a);
+    });
+  } catch(e) {
+    console.error('[Dashboard] Failed to refresh jobs:', e);
+  }
+}
+
+// Initial load + SSE listener + 30-second poll
+document.addEventListener('DOMContentLoaded', () => {
+  refreshDashJobs();
+
+  // SSE — react instantly when employer posts
+  const es = new EventSource('/api/jobs/stream');
+  es.addEventListener('job-update', () => refreshDashJobs());
+
+  // Fallback poll every 30 s (handles SSE disconnects)
+  setInterval(refreshDashJobs, 30_000);
+});
+/*]]>*/
+</script>
+</body>
+</html>
